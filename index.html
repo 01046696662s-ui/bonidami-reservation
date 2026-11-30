@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#7354b8">
-<link rel="manifest" href="./manifest.webmanifest">
 <title>보니다미 예약관리</title>
 <style>
 :root{--purple:#7354b8;--purple2:#9277d1;--pale:#f2edfb;--ink:#292433;--muted:#817b8c;--line:#eeeaf4;--bg:#faf9fc;--white:#fff}
@@ -31,7 +30,7 @@ footer{text-align:center;color:#aaa3b2;font-size:10px;padding:14px}
 </style>
 </head>
 <body>
-<header><div class="top"><div><div class="brand">BONIDAMI · BEAUTY & CARE</div><div class="title">보니다미 예약관리</div><div class="sub">예약을 더 간편하고 꼼꼼하게</div></div><span class="pill">OWNER</span></div></header>
+<header><div class="top"><div><div class="brand">BONIDAMI · BEAUTY & CARE</div><div class="title">보니다미 예약관리</div><div class="sub">예약을 더 간편하고 꼼꼼하게</div><div style="display:inline-block;margin-top:9px;padding:5px 9px;border:1px solid #ffffff80;border-radius:20px;font-size:11px;font-weight:700">통화내용 예약 입력 기능 포함 · 업데이트판</div></div><span class="pill">OWNER</span></div></header>
 <main>
 <section class="stats">
  <div class="stat"><small>오늘 예약</small><b id="todayCount">0</b></div>
@@ -40,6 +39,12 @@ footer{text-align:center;color:#aaa3b2;font-size:10px;padding:14px}
 </section>
 <div class="tabs"><button class="tab active" data-tab="add">예약 등록</button><button class="tab" data-tab="list">예약 목록</button></div>
 <section id="addPanel" class="panel">
+ <div class="panel" style="padding:13px;margin-bottom:15px;background:#fbf9ff;border-color:#e8e0f5">
+  <div class="panelhead"><h2>📞 통화내용으로 예약 입력</h2><span class="hint">텍스트 붙여넣기</span></div>
+  <div class="field"><label for="callText">음성 녹음에서 변환한 통화 내용을 붙여넣어 주세요</label><textarea id="callText" rows="5" placeholder="예: 안녕하세요, 김민지인데요. 다음 주 금요일 오후 2시에 입술 반영구 예약하고 싶어요. 전화번호는 010-1234-5678이에요."></textarea></div>
+  <button class="secondary" type="button" id="extractBtn">예약 정보 뽑아서 입력칸 채우기</button>
+  <div class="notice" id="extractNotice">붙여넣은 내용에서 이름·연락처·날짜·시간·관리 항목을 찾아 입력칸에 채워요. 자동 분석은 기본 표현을 찾는 방식이라 빠진 정보나 잘못 인식한 정보가 있을 수 있어요. 저장 전 꼭 확인해 주세요.</div>
+ </div>
  <div class="panelhead"><h2>새 예약 등록</h2><span class="hint">필수 항목을 입력해 주세요</span></div>
  <form id="bookingForm">
   <div class="grid">
@@ -81,6 +86,34 @@ function render(){
  </article>`).join(''):'<div class="empty">아직 등록된 예약이 없어요.<br>첫 예약을 등록해 보세요 💜</div>';
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function extractCallDetails(){
+ const raw=$('callText').value.trim();
+ if(!raw){$('extractNotice').textContent='먼저 통화내용을 붙여넣어 주세요.';return;}
+ let found=[];
+ // Phone number
+ const phoneMatch=raw.match(/(?:\+82[- ]?)?0?1[016789][\s.-]*\d{3,4}[\s.-]*\d{4}/);
+ if(phoneMatch){let digits=phoneMatch[0].replace(/\D/g,'');if(digits.startsWith('82'))digits='0'+digits.slice(2);$('phone').value=digits.length===11?digits.replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3'):digits;found.push('연락처');}
+ // Customer name: common spoken forms. User should verify.
+ const namePatterns=[/(?:성함은?|이름은?)\s*([가-힣]{2,4})/,/([가-힣]{2,4})(?:이라고|라고)\s*(?:합니다|해요)/,/저는\s*([가-힣]{2,4})(?:인데|이고|입니다|예요|에요)/,/([가-힣]{2,4})입니다/];
+ for(const re of namePatterns){const m=raw.match(re);if(m){$('customer').value=m[1];found.push('고객명');break;}}
+ // Date
+ const now=new Date();let d=null;
+ let m=raw.match(/(20\d{2})\s*[년./-]\s*(\d{1,2})\s*[월./-]\s*(\d{1,2})\s*일?/);
+ if(m)d=new Date(+m[1],+m[2]-1,+m[3]);
+ if(!d){m=raw.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);if(m){d=new Date(now.getFullYear(),+m[1]-1,+m[2]);if(d<new Date(now.getFullYear(),now.getMonth(),now.getDate()))d.setFullYear(d.getFullYear()+1);}}
+ if(!d && /모레/.test(raw)){d=new Date(now);d.setDate(d.getDate()+2);}
+ if(!d && /내일/.test(raw)){d=new Date(now);d.setDate(d.getDate()+1);}
+ if(!d && /오늘/.test(raw)){d=new Date(now);}
+ if(d && !isNaN(d)){ $('date').value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');found.push('예약 날짜');}
+ // Time
+ m=raw.match(/(?:오전|아침|오후|저녁|밤)?\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/);
+ if(m){let h=+m[1],min=+(m[2]||0);if(/오후|저녁|밤/.test(m[0])&&h<12)h+=12;if(/오전|아침/.test(m[0])&&h===12)h=0;if(h<24&&min<60){$('time').value=String(h).padStart(2,'0')+':'+String(min).padStart(2,'0');found.push('예약 시간');}}
+ // Service
+ const services=[['브라질리언 왁싱',/브라질리언|브라질리안/],['페이스 왁싱',/페이스왁싱|얼굴 왁싱|페이스 왁싱/],['입술 반영구',/입술.?반영구|립.?문신|입술.?문신/],['눈썹 문신',/눈썹.?문신|눈썹.?반영구/],['속눈썹 펌',/속눈썹.?펌|속눈썹펌/],['Y존 테라피',/와이존|Y존/],['등 케어',/등.?케어|등.?관리/],['목·어깨 케어',/목.?어깨/],['종아리 케어',/종아리/],['윤곽 관리',/윤곽/],['전신 마사지',/전신.?마사지|전신.?관리|마사지/]];
+ for(const [label,re] of services){if(re.test(raw)){$('service').value=label;found.push('관리 항목');break;}}
+ $('extractNotice').textContent=found.length?'찾은 항목: '+found.join(' · ')+'. 나머지는 직접 입력하고, 내용이 맞는지 확인한 뒤 예약을 저장해 주세요.':'자동으로 찾은 항목이 없어요. 통화내용을 확인하면서 아래 입력칸에 직접 적어 주세요.';
+}
+$('extractBtn').addEventListener('click',extractCallDetails);
 $('bookingForm').addEventListener('submit',e=>{
  e.preventDefault();
  const b={id:Date.now().toString(),customer:$('customer').value.trim(),phone:$('phone').value.trim(),date:$('date').value,time:$('time').value,service:$('service').value,deposit:$('deposit').value,memo:$('memo').value.trim()};
@@ -100,5 +133,4 @@ $('exportBtn').addEventListener('click',()=>{
 });
 render();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
 </body></html>
