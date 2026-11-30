@@ -1,0 +1,22 @@
+{
+  "name": "보니다미 예약관리",
+  "short_name": "보니다미 예약",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf9fc",
+  "theme_color": "#7354b8",
+  "description": "보니다미 고객 예약 관리 앱",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

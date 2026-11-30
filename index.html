@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7354b8">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>보니다미 예약관리</title>
+<style>
+:root{--purple:#7354b8;--purple2:#9277d1;--pale:#f2edfb;--ink:#292433;--muted:#817b8c;--line:#eeeaf4;--bg:#faf9fc;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif}
+header{background:linear-gradient(135deg,#6c4eaf,#947bd0);color:#fff;padding:25px 20px 22px;border-radius:0 0 26px 26px}
+.top{display:flex;align-items:center;justify-content:space-between}.brand{font-size:12px;letter-spacing:2px;opacity:.85}.title{font-size:23px;font-weight:800;margin-top:7px}.sub{font-size:12px;opacity:.82;margin-top:5px}
+.pill{font-size:11px;border:1px solid #ffffff66;border-radius:20px;padding:7px 10px}
+main{max-width:760px;margin:auto;padding:17px 15px 38px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:-2px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 12px;box-shadow:0 4px 14px #37235a08}.stat small{color:var(--muted);font-size:11px}.stat b{display:block;font-size:23px;margin-top:4px;color:var(--purple)}
+.tabs{display:flex;background:#eeeaf5;border-radius:13px;padding:4px;margin:18px 0 14px}.tab{border:0;background:transparent;flex:1;padding:11px 5px;border-radius:10px;color:#777080;font-weight:700;font-size:13px}.tab.active{background:#fff;color:var(--purple);box-shadow:0 2px 7px #34234a12}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:13px}
+.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.panel h2{font-size:16px;margin:0}.hint{font-size:11px;color:var(--muted)}
+label{display:block;font-size:12px;font-weight:700;color:#625b6d;margin:0 0 6px}
+input,select,textarea{width:100%;border:1px solid #e8e3ef;border-radius:11px;padding:12px 11px;font:inherit;font-size:14px;color:var(--ink);background:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--purple2);box-shadow:0 0 0 3px #9277d122}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin-bottom:12px}.full{grid-column:1/-1}
+button{font:inherit;cursor:pointer}.primary{width:100%;border:0;border-radius:12px;background:var(--purple);color:#fff;padding:14px;font-weight:800;font-size:14px}.secondary{border:1px solid #e5def1;background:#fff;color:var(--purple);border-radius:10px;padding:9px 11px;font-size:12px;font-weight:700}
+.list{display:flex;flex-direction:column;gap:10px}.booking{border:1px solid var(--line);border-radius:14px;padding:13px;background:#fff}.bookingtop{display:flex;justify-content:space-between;gap:8px}.bookingname{font-weight:800;font-size:15px}.tag{background:var(--pale);color:var(--purple);font-size:11px;padding:5px 8px;border-radius:20px;white-space:nowrap}.details{font-size:12px;color:#6e6878;line-height:1.8;margin-top:8px}.actions{display:flex;gap:7px;margin-top:10px}.empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:13px}
+.notice{font-size:11px;color:#746d7e;line-height:1.65;background:#f7f4fb;border-radius:12px;padding:11px;margin-top:12px}
+.hidden{display:none!important}.search{margin-bottom:11px}
+footer{text-align:center;color:#aaa3b2;font-size:10px;padding:14px}
+@media(max-width:420px){.grid{gap:9px}.panel{padding:14px}.stat{padding:11px 9px}.stat b{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">BONIDAMI · BEAUTY & CARE</div><div class="title">보니다미 예약관리</div><div class="sub">예약을 더 간편하고 꼼꼼하게</div></div><span class="pill">OWNER</span></div></header>
+<main>
+<section class="stats">
+ <div class="stat"><small>오늘 예약</small><b id="todayCount">0</b></div>
+ <div class="stat"><small>전체 예약</small><b id="totalCount">0</b></div>
+ <div class="stat"><small>예약금 확인</small><b id="depositCount">0</b></div>
+</section>
+<div class="tabs"><button class="tab active" data-tab="add">예약 등록</button><button class="tab" data-tab="list">예약 목록</button></div>
+<section id="addPanel" class="panel">
+ <div class="panelhead"><h2>새 예약 등록</h2><span class="hint">필수 항목을 입력해 주세요</span></div>
+ <form id="bookingForm">
+  <div class="grid">
+   <div class="field"><label for="customer">고객명 *</label><input id="customer" required placeholder="고객 이름"></div>
+   <div class="field"><label for="phone">연락처</label><input id="phone" type="tel" placeholder="010-0000-0000"></div>
+   <div class="field"><label for="date">예약 날짜 *</label><input id="date" type="date" required></div>
+   <div class="field"><label for="time">예약 시간 *</label><input id="time" type="time" required></div>
+   <div class="field"><label for="service">관리 항목 *</label><select id="service" required><option value="">선택해 주세요</option><option>브라질리언 왁싱</option><option>페이스 왁싱</option><option>입술 반영구</option><option>눈썹 문신</option><option>속눈썹 펌</option><option>Y존 테라피</option><option>등 케어</option><option>목·어깨 케어</option><option>종아리 케어</option><option>윤곽 관리</option><option>전신 마사지</option><option>기타</option></select></div>
+   <div class="field"><label for="deposit">예약금</label><select id="deposit"><option value="미확인">미확인</option><option value="입금 완료">입금 완료</option><option value="예약금 없음">예약금 없음</option></select></div>
+   <div class="field full"><label for="memo">메모</label><textarea id="memo" rows="2" placeholder="요청사항, 시술 관련 참고사항 등"></textarea></div>
+  </div>
+  <button class="primary" type="submit">예약 저장하기</button>
+ </form>
+ <div class="notice">저장한 예약은 이 휴대폰 브라우저에 보관됩니다. 휴대폰이나 브라우저 데이터를 삭제하면 사라질 수 있으니 정기적으로 백업해 주세요.</div>
+</section>
+<section id="listPanel" class="panel hidden">
+ <div class="panelhead"><h2>예약 목록</h2><button class="secondary" id="exportBtn">백업 내보내기</button></div>
+ <input class="search" id="search" placeholder="고객명 또는 관리 항목 검색">
+ <div id="bookingList" class="list"></div>
+</section>
+<footer>보니다미 예약관리 · 화이트 & 퍼플</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let bookings=JSON.parse(localStorage.getItem('bonidami_bookings')||'[]');
+$('date').value=new Date().toISOString().slice(0,10);
+function persist(){localStorage.setItem('bonidami_bookings',JSON.stringify(bookings));render()}
+function render(){
+ const today=new Date().toISOString().slice(0,10);
+ $('todayCount').textContent=bookings.filter(x=>x.date===today).length;
+ $('totalCount').textContent=bookings.length;
+ $('depositCount').textContent=bookings.filter(x=>x.deposit==='입금 완료').length;
+ const q=$('search').value.trim().toLowerCase();
+ const items=bookings.filter(x=>(x.customer+' '+x.service+' '+x.phone).toLowerCase().includes(q)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ $('bookingList').innerHTML=items.length?items.map(x=>`<article class="booking">
+  <div class="bookingtop"><div class="bookingname">${esc(x.customer)}</div><span class="tag">${esc(x.service)}</span></div>
+  <div class="details">📅 ${esc(x.date)} · ${esc(x.time)}<br>☎ ${esc(x.phone||'연락처 미입력')}<br>💜 예약금: ${esc(x.deposit)}${x.memo?'<br>📝 '+esc(x.memo):''}</div>
+  <div class="actions"><button class="secondary" onclick="shareBooking('${x.id}')">카카오톡으로 공유</button><button class="secondary" onclick="removeBooking('${x.id}')">삭제</button></div>
+ </article>`).join(''):'<div class="empty">아직 등록된 예약이 없어요.<br>첫 예약을 등록해 보세요 💜</div>';
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('bookingForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const b={id:Date.now().toString(),customer:$('customer').value.trim(),phone:$('phone').value.trim(),date:$('date').value,time:$('time').value,service:$('service').value,deposit:$('deposit').value,memo:$('memo').value.trim()};
+ bookings.push(b);persist();e.target.reset();$('date').value=new Date().toISOString().slice(0,10);$('deposit').value='미확인';switchTab('list');
+});
+function switchTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));$('addPanel').classList.toggle('hidden',tab!=='add');$('listPanel').classList.toggle('hidden',tab!=='list');}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+$('search').addEventListener('input',render);
+window.removeBooking=id=>{if(confirm('이 예약을 삭제할까요?')){bookings=bookings.filter(x=>x.id!==id);persist()}};
+window.shareBooking=async id=>{
+ const x=bookings.find(b=>b.id===id);if(!x)return;
+ const msg=`[보니다미 예약]\n고객명: ${x.customer}\n연락처: ${x.phone||'-'}\n예약일: ${x.date}\n시간: ${x.time}\n관리: ${x.service}\n예약금: ${x.deposit}${x.memo?'\n메모: '+x.memo:''}`;
+ try{if(navigator.share){await navigator.share({title:'보니다미 예약',text:msg})}else{await navigator.clipboard.writeText(msg);alert('예약 내용이 복사됐어요. 카카오톡에 붙여넣어 주세요.')}}catch(err){if(err.name!=='AbortError')alert('공유를 열지 못했어요. 다시 시도해 주세요.')}
+};
+$('exportBtn').addEventListener('click',()=>{
+ const blob=new Blob([JSON.stringify(bookings,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='보니다미_예약백업.json';a.click();URL.revokeObjectURL(url);
+});
+render();
+</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
+</body></html>
